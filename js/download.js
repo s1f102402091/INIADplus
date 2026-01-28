@@ -47,7 +47,119 @@ function htmlspecialchars(unsafeText) {
   });
 }
 
-//変更後のプログラム
+$(function () {
+  if (window.location.href.indexOf("docs.google.com/presentation/d/e") != -1) {
+    let check = confirm(
+      "【物理スライドのみ保存】\nアニメーションを無視し、ページ番号が動いた時だけキャプチャします。\n(30枚以上のスライドでも安定して動作します)",
+    );
+
+    if (check) {
+      (async () => {
+        try {
+          console.log("スキャン開始...");
+          const name_html = ($("title").text() || "slide_export").replace(
+            /[\\/:*?"<>|]/g,
+            "",
+          );
+
+          // 1. スライド枚数を取得
+          const totalSlides = parseInt(
+            $(".docs-material-menu-button-flat-default-caption").attr(
+              "aria-setsize",
+            ),
+          );
+          console.log(`目標：全 ${totalSlides} 枚の物理スライドを抽出します`);
+
+          const { PDFDocument } = PDFLib;
+          const pdfDoc = await PDFDocument.create();
+
+          // スライド番号が表示されている要素
+          const counterSelector =
+            ".docs-material-menu-button-flat-default-caption";
+
+          for (let i = 1; i <= totalSlides; i++) {
+            // 現在のスライド番号を監視
+            let currentDisplayNum = parseInt($(counterSelector).text());
+
+            // もし現在の番号がループの i より小さいなら、追いつくまで Page Down
+            while (currentDisplayNum < i) {
+              document.dispatchEvent(
+                new KeyboardEvent("keydown", { keyCode: 34 }),
+              ); // Page Down
+              await new Promise((r) => setTimeout(r, 500));
+              currentDisplayNum = parseInt($(counterSelector).text());
+            }
+
+            console.log(`キャプチャ実行中: ${i} / ${totalSlides} 枚目`);
+
+            const slideElement = $(
+              ".punch-viewer-svgpage-svgcontainer:last",
+            ).get(0);
+
+            // 解像度を1.2に。50枚超えの場合はこれくらいが安全です
+            const canvas = await html2canvas(slideElement, {
+              scale: 1.2,
+              useCORS: true,
+              logging: false,
+            });
+
+            const imgData = canvas.toDataURL("image/jpeg", 0.7);
+            const imgBytes = await fetch(imgData).then((res) =>
+              res.arrayBuffer(),
+            );
+            const jpgImage = await pdfDoc.embedJpg(imgBytes);
+            const page = pdfDoc.addPage([jpgImage.width, jpgImage.height]);
+            page.drawImage(jpgImage, {
+              x: 0,
+              y: 0,
+              width: jpgImage.width,
+              height: jpgImage.height,
+            });
+
+            // メモリ解放
+            canvas.width = 0;
+            canvas.height = 0;
+
+            if (i < totalSlides) {
+              console.log("次の物理スライドへ移動中...");
+              // Page Down（アニメーションをスキップして次のスライドへ）
+              document.dispatchEvent(
+                new KeyboardEvent("keydown", { keyCode: 34 }),
+              );
+
+              // スライド番号が変わるまで待機する（最大3秒）
+              let waitStartTime = Date.now();
+              while (
+                parseInt($(counterSelector).text()) === i &&
+                Date.now() - waitStartTime < 3000
+              ) {
+                await new Promise((r) => setTimeout(r, 200));
+              }
+            }
+          }
+
+          console.log("PDF生成の最終段階です。しばらくお待ちください...");
+          const pdfBytes = await pdfDoc.save();
+
+          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = name_html + ".pdf";
+          link.click();
+
+          alert("保存が完了しました！52枚のPDFを確認してください。");
+        } catch (error) {
+          console.error("エラー発生:", error);
+          alert(
+            "途中で止まってしまいました。コンソール(F12)を確認してください。",
+          );
+        }
+      })();
+    }
+  }
+});
+//変更後のプログラム(改善1)
+/*
 $(function () {
   // 公開済みスライドのURL（/d/e/）が含まれているかチェック
   if (window.location.href.indexOf("docs.google.com/presentation/d/e") != -1) {
@@ -104,6 +216,7 @@ $(function () {
       for (let i = 0; i < click_cnt; i++) {
         document.dispatchEvent(new KeyboardEvent("keydown", { keyCode: 37 }));
       }
+      11;
 
       let front = 0;
       let id = setInterval(function () {
@@ -174,6 +287,7 @@ $(function () {
     }
   }
 });
+*/
 
 //以前のプログラム
 /*

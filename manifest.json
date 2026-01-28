@@ -18,7 +18,9 @@
       ],
       "js": [
         "lib/jquery-3.6.0.min.js",
+        "js/html2canvas.min.js", //追加
         "js/html2pdf.bundle.min.js", //追加
+        "js/pdf-lib.min.js", //追加
         "lib/jquery-1.12.0.ui.min.js",
         "lib/rgbcolor.js",
         "js/download-button.js",
