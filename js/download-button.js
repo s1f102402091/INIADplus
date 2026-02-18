@@ -13,7 +13,7 @@ $(function () {
       let tag =
         "<a href='" +
         src +
-        "' id='slide_download' target='_blank'><i class='fa fa-download'></i>  <b>スライドをダウンロードする！</b></a>";
+        "' id='slide_download' target='_blank'><i class='fa fa-download'></i>  <b>スライドをPDF化する!</b></a>";
       $($(".pad-block")[0]).append(tag);
       setTimeout(function () {
         $("#slide_download").addClass("btn btn-success");
