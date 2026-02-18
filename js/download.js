@@ -50,7 +50,7 @@ function htmlspecialchars(unsafeText) {
 $(function () {
   if (window.location.href.indexOf("docs.google.com/presentation/d/e") != -1) {
     let check = confirm(
-      "【物理スライドのみ保存】\nアニメーションを無視し、ページ番号が動いた時だけキャプチャします。\n(30枚以上のスライドでも安定して動作します)",
+      "【PDF保存】\n著作権の取り扱いには十分ご注意ください。本機能の利用により生じたトラブルについて、制作者は一切の責任を負いかねます。\n※枚数が多いと時間がかかる場合があります。",
     );
 
     if (check) {
@@ -147,7 +147,7 @@ $(function () {
           link.download = name_html + ".pdf";
           link.click();
 
-          alert("保存が完了しました！52枚のPDFを確認してください。");
+          alert("保存が完了しました！PDFを確認してください。");
         } catch (error) {
           console.error("エラー発生:", error);
           alert(
